@@ -1,12 +1,12 @@
 package com.pedromolon.walletpayapi.wallet;
 
+import com.pedromolon.walletpayapi.IntegrationTest;
 import com.pedromolon.walletpayapi.user.User;
 import com.pedromolon.walletpayapi.user.UserRepository;
 import com.pedromolon.walletpayapi.user.UserRole;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,12 +18,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Teste de persistência da WP-07.
- * Usa o PostgreSQL do Docker (profile dev) até a WP-08 trazer o Testcontainers.
+ * Roda no PostgreSQL descartável do Testcontainers (ver IntegrationTest).
  * Cada teste roda em uma transação que sofre rollback no final, então o banco não fica sujo.
  */
-@SpringBootTest
 @Transactional
-class UserWalletPersistenceTest {
+class UserWalletPersistenceTest extends IntegrationTest {
 
     @Autowired
     private UserRepository userRepository;

@@ -13,6 +13,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
@@ -30,6 +32,9 @@ public class WalletPersistenceIT extends IntegrationTest {
     @Autowired
     private TransactionRepository transactionRepository;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @BeforeEach
     void cleanDatabase() {
         transactionRepository.deleteAll();
@@ -38,6 +43,7 @@ public class WalletPersistenceIT extends IntegrationTest {
     }
 
     @Test
+    @Transactional // mantém a sessão aberta para carregar o User (LAZY) da carteira
     @DisplayName("Should save user and wallet and retrieve them successfully")
     void shouldSaveAndReadUserWithWallet() {
         User user = new User("Pedro Molon", "pedro@walletpay.com", "hashed_pass", UserRole.USER);
@@ -71,8 +77,7 @@ public class WalletPersistenceIT extends IntegrationTest {
         Wallet source = walletRepository.saveAndFlush(new Wallet(userA));
         Wallet target = walletRepository.saveAndFlush(new Wallet(userB));
 
-        // Ajuste para o seu factory method de Transaction
-        Transaction zeroTx = Transaction.transfer(source.getBalance(), source, target, "Invalid zero transfer");
+        Transaction zeroTx = Transaction.transfer(BigDecimal.ZERO, source, target, "Invalid zero transfer");
 
         assertThatThrownBy(() -> transactionRepository.saveAndFlush(zeroTx))
                 .isInstanceOf(DataIntegrityViolationException.class);
@@ -84,12 +89,10 @@ public class WalletPersistenceIT extends IntegrationTest {
         User user = userRepository.saveAndFlush(new User("User Neg", "neg@test.com", "pass", UserRole.USER));
         Wallet wallet = walletRepository.saveAndFlush(new Wallet(user));
 
-        // Como Wallet não tem setter de balance (regra da WP-07), testamos a constraint direto via SQL nativo ou reflection
-        // Se preferir usar EntityManager / JdbcTemplate para simular um update inválido no banco:
-        assertThatThrownBy(() -> {
-            // Exemplo usando JdbcTemplate injetado para forçar saldo negativo no Postgres:
-            // jdbcTemplate.update("UPDATE tb_wallets SET balance = -10.00 WHERE id = ?", wallet.getId());
-        }).isInstanceOf(DataIntegrityViolationException.class);
+        // Wallet não tem setter de saldo (regra da WP-07), então forçamos o valor inválido direto no banco
+        assertThatThrownBy(() ->
+                jdbcTemplate.update("UPDATE tb_wallets SET balance = -10.00 WHERE id = ?", wallet.getId()))
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 
 }
