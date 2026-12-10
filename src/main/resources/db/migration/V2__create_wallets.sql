@@ -1,0 +1,10 @@
+CREATE TABLE tb_wallets (
+    id UUID PRIMARY KEY,
+    user_id UUID NOT NULL UNIQUE,
+    balance NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
+    version BIGINT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES tb_users(id) ON DELETE RESTRICT,
+    CONSTRAINT chk_wallets_balance_non_negative CHECK ( balance >= 0 )
+);
