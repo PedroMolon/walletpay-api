@@ -48,7 +48,7 @@ public class Transaction {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    public Transaction(TransactionType type, BigDecimal amount, Wallet sourceWallet, Wallet targetWallet, String description) {
+    private Transaction(TransactionType type, BigDecimal amount, Wallet sourceWallet, Wallet targetWallet, String description) {
         this.type = type;
         this.amount = amount;
         this.sourceWallet = sourceWallet;
@@ -61,7 +61,7 @@ public class Transaction {
     }
 
     public static Transaction withdraw(BigDecimal amount, Wallet sourceWallet, String description) {
-        return new Transaction(TransactionType.WITHDRAW, amount, sourceWallet, null, description);
+        return new Transaction(TransactionType.WITHDRAWAL, amount, sourceWallet, null, description);
     }
 
     public static Transaction transfer(BigDecimal amount, Wallet sourceWallet, Wallet targetWallet, String description) {

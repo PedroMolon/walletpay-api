@@ -46,9 +46,8 @@ public class Wallet {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    public Wallet(User user, BigDecimal balance) {
+    public Wallet(User user) {
         this.user = user;
-        this.balance = balance;
     }
 
 }
