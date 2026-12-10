@@ -21,7 +21,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail handleBusiness(BusinessException exception) {
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(
                 exception.getHttpStatus(),
-                exception.getCode()
+                exception.getMessage()
         );
         pd.setProperty("code", exception.getCode());
         return pd;
