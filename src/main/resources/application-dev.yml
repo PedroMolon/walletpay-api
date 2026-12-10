@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/walletpay}
+    username: ${DB_USERNAME:walletpay}
+    password: ${DB_PASSWORD:walletpay}
+  jpa:
+    show-sql: true
+logging:
+  level:
+    root: INFO
+    com.pedromolon.walletpayapi: DEBUG
