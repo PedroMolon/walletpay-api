@@ -1,6 +1,6 @@
 package com.pedromolon.walletpayapi.auth.dto;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record RegisterResponse(
@@ -8,6 +8,6 @@ public record RegisterResponse(
         String name,
         String email,
         UUID walletId,
-        Instant createdAt
+        LocalDateTime createdAt
 ) {
 }
